@@ -2,7 +2,6 @@ const express = require("express");
 const router = express.Router();
 const Patient = require('../models/patient')
 
-// GET all patients
 router.get("/", async (req, res) => {
   try {
     const patients = await Patient.find();
@@ -12,7 +11,6 @@ router.get("/", async (req, res) => {
   }
 });
 
-// POST new patient
 router.post("/", async (req, res) => {
   try {
     const { name, age, gender, medicalHistory, contact } = req.body;
@@ -24,7 +22,6 @@ router.post("/", async (req, res) => {
   }
 });
 
-// PUT update patient
 router.put("/:id", async (req, res) => {
   try {
     const updated = await Patient.findByIdAndUpdate(req.params.id, req.body, { new: true });
@@ -34,7 +31,6 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-// DELETE patient
 router.delete("/:id", async (req, res) => {
   try {
     const deleted = await Patient.findByIdAndDelete(req.params.id);

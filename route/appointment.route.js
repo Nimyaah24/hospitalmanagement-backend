@@ -1,21 +1,18 @@
 const express = require('express');
 const router = express.Router();
-const Appointment = require('../models/Appointment');
+const Appointment=require('../models/appointment')
 
-// GET all appointments with populated patient & doctor
 router.get('/', async (req, res) => {
   try {
     const appointments = await Appointment.find()
-      .populate('patient', 'name')   // only get patient name
-      .populate('doctor', 'name');   // only get doctor name
+      .populate('patient', 'name')   
+      .populate('doctor', 'name');   
     res.json(appointments);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// POST a new appointment
-// POST a new appointment
 router.post('/', async (req, res) => {
   try {
     const { patient, doctor, date, time, reason } = req.body;
@@ -27,18 +24,16 @@ router.post('/', async (req, res) => {
     let appointment = new Appointment({ patient, doctor, date, time, reason });
     appointment = await appointment.save();
 
-    // Populate patient & doctor names before sending back
     appointment = await Appointment.findById(appointment._id)
       .populate('patient', 'name')
       .populate('doctor', 'name');
 
-    res.status(201).json(appointment); // returns JSON to Angular
+    res.status(201).json(appointment);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-// PUT update appointment
 router.put('/:id', async (req, res) => {
   try {
     const { patient, doctor, date, time, reason } = req.body;
@@ -57,7 +52,6 @@ router.put('/:id', async (req, res) => {
       return res.status(404).json({ error: 'Appointment not found' });
     }
 
-    // Populate before sending response
     appointment = await appointment
       .populate('patient', 'name')
       .populate('doctor', 'name')
@@ -68,7 +62,6 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE an appointment by ID
 router.delete('/:id', async (req, res) => {
   try {
     const deleted = await Appointment.findByIdAndDelete(req.params.id);
